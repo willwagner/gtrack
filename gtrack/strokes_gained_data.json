@@ -1,0 +1,249 @@
+{
+  "driving": {
+    "PGA_Tour": {
+      "baseline_from_tee": 3.90,
+      "distances": {
+        "320": { "fairway": 0.70, "light_rough": 0.50, "heavy_rough": 0.30, "recovery": 0.00 },
+        "300": { "fairway": 0.55, "light_rough": 0.35, "heavy_rough": 0.15, "recovery": -0.15 },
+        "280": { "fairway": 0.40, "light_rough": 0.20, "heavy_rough": 0.00, "recovery": -0.30 },
+        "260": { "fairway": 0.20, "light_rough": 0.00, "heavy_rough": -0.20, "recovery": -0.50 },
+        "240": { "fairway": 0.00, "light_rough": -0.20, "heavy_rough": -0.40, "recovery": -0.70 },
+        "220": { "fairway": -0.20, "light_rough": -0.40, "heavy_rough": -0.60, "recovery": -0.90 },
+        "200": { "fairway": -0.40, "light_rough": -0.60, "heavy_rough": -0.80, "recovery": -1.10 }
+      },
+      "lie_penalties": {
+        "light_rough": 0.20,
+        "heavy_rough": 0.40,
+        "recovery": 0.70
+      }
+    },
+    "Scratch": {
+      "baseline_from_tee": 4.20,
+      "distances": {
+        "320": { "fairway": 0.90, "light_rough": 0.70, "heavy_rough": 0.50, "recovery": 0.20 },
+        "300": { "fairway": 0.70, "light_rough": 0.50, "heavy_rough": 0.30, "recovery": 0.00 },
+        "280": { "fairway": 0.50, "light_rough": 0.30, "heavy_rough": 0.10, "recovery": -0.20 },
+        "260": { "fairway": 0.30, "light_rough": 0.10, "heavy_rough": -0.10, "recovery": -0.40 },
+        "240": { "fairway": 0.10, "light_rough": -0.10, "heavy_rough": -0.30, "recovery": -0.60 },
+        "220": { "fairway": -0.10, "light_rough": -0.30, "heavy_rough": -0.50, "recovery": -0.80 },
+        "200": { "fairway": -0.30, "light_rough": -0.50, "heavy_rough": -0.70, "recovery": -1.00 }
+      },
+      "lie_penalties": {
+        "light_rough": 0.20,
+        "heavy_rough": 0.40,
+        "recovery": 0.70
+      }
+    },
+    "Five_Hdcp": {
+      "baseline_from_tee": 4.50,
+      "distances": {
+        "320": { "fairway": 1.10, "light_rough": 0.90, "heavy_rough": 0.70, "recovery": 0.40 },
+        "300": { "fairway": 0.90, "light_rough": 0.70, "heavy_rough": 0.50, "recovery": 0.20 },
+        "280": { "fairway": 0.70, "light_rough": 0.50, "heavy_rough": 0.30, "recovery": 0.00 },
+        "260": { "fairway": 0.50, "light_rough": 0.30, "heavy_rough": 0.10, "recovery": -0.20 },
+        "240": { "fairway": 0.30, "light_rough": 0.10, "heavy_rough": -0.10, "recovery": -0.40 },
+        "220": { "fairway": 0.10, "light_rough": -0.10, "heavy_rough": -0.30, "recovery": -0.60 },
+        "200": { "fairway": -0.10, "light_rough": -0.30, "heavy_rough": -0.50, "recovery": -0.80 }
+      },
+      "lie_penalties": {
+        "light_rough": 0.20,
+        "heavy_rough": 0.40,
+        "recovery": 0.70
+      }
+    }
+  },
+  "approach": {
+    "PGA_Tour": {
+      "distances": {
+        "250": 3.90,
+        "225": 3.70,
+        "200": 3.50,
+        "175": 3.30,
+        "150": 2.95,
+        "125": 2.80,
+        "100": 2.65,
+        "75": 2.50,
+        "50": 2.35,
+        "30": 2.20
+      },
+      "lie_penalties": {
+        "light_rough": 0.20,
+        "heavy_rough": 0.40,
+        "bunker": 0.40
+      }
+    },
+    "Scratch": {
+      "distances": {
+        "250": 4.10,
+        "225": 3.90,
+        "200": 3.70,
+        "175": 3.50,
+        "150": 3.20,
+        "125": 3.00,
+        "100": 2.85,
+        "75": 2.70,
+        "50": 2.55,
+        "30": 2.40
+      },
+      "lie_penalties": {
+        "light_rough": 0.20,
+        "heavy_rough": 0.40,
+        "bunker": 0.50
+      }
+    },
+    "Five_Hdcp": {
+      "distances": {
+        "250": 4.40,
+        "225": 4.20,
+        "200": 4.00,
+        "175": 3.80,
+        "150": 3.50,
+        "125": 3.30,
+        "100": 3.15,
+        "75": 3.00,
+        "50": 2.85,
+        "30": 2.70
+      },
+      "lie_penalties": {
+        "light_rough": 0.25,
+        "heavy_rough": 0.45,
+        "bunker": 0.60
+      }
+    }
+  },
+  "chipping": {
+    "PGA_Tour": {
+      "distances": {
+        "30": 2.40,
+        "25": 2.30,
+        "20": 2.20,
+        "15": 2.10,
+        "10": 2.00,
+        "7": 1.95,
+        "5": 1.90,
+        "3": 1.85
+      },
+      "lie_penalties": {
+        "rough": 0.20,
+        "bunker": 0.15
+      }
+    },
+    "Scratch": {
+      "distances": {
+        "30": 2.60,
+        "25": 2.50,
+        "20": 2.40,
+        "15": 2.30,
+        "10": 2.20,
+        "7": 2.15,
+        "5": 2.10,
+        "3": 2.05
+      },
+      "lie_penalties": {
+        "rough": 0.20,
+        "bunker": 0.25
+      }
+    },
+    "Five_Hdcp": {
+      "distances": {
+        "30": 2.90,
+        "25": 2.80,
+        "20": 2.70,
+        "15": 2.60,
+        "10": 2.50,
+        "7": 2.45,
+        "5": 2.40,
+        "3": 2.35
+      },
+      "lie_penalties": {
+        "rough": 0.20,
+        "bunker": 0.35
+      }
+    }
+  },
+  "putting": {
+    "PGA_Tour": {
+      "distances": {
+        "3": 1.00,
+        "6": 1.20,
+        "10": 1.50,
+        "15": 1.70,
+        "20": 1.90,
+        "30": 2.00,
+        "40": 2.10,
+        "50": 2.20
+      }
+    },
+    "Scratch": {
+      "distances": {
+        "3": 1.05,
+        "6": 1.30,
+        "10": 1.60,
+        "15": 1.80,
+        "20": 2.00,
+        "30": 2.15,
+        "40": 2.25,
+        "50": 2.35
+      }
+    },
+    "Five_Hdcp": {
+      "distances": {
+        "3": 1.10,
+        "6": 1.40,
+        "10": 1.75,
+        "15": 1.95,
+        "20": 2.15,
+        "30": 2.30,
+        "40": 2.40,
+        "50": 2.50
+      }
+    }
+  },
+  "wedge_shots": {
+    "PGA_Tour": {
+        "distances": {
+            "100": 2.65,
+            "80":  2.30,
+            "60":  2.00,
+            "40":  1.70,
+            "20":  1.40
+        },
+        "lie_penalties": {
+            "rough": 0.20,
+            "bunker": 0.15
+        }
+    },
+    "Scratch": {
+        "distances": {
+            "100": 2.85,
+            "80":  2.50,
+            "60":  2.20,
+            "40":  1.90,
+            "20":  1.60
+        },
+        "lie_penalties": {
+            "rough": 0.20,
+            "bunker": 0.25
+        }
+    },
+    "Five_Hdcp": {
+        "distances": {
+            "100": 3.15,
+            "80":  2.75,
+            "60":  2.40,
+            "40":  2.10,
+            "20":  1.85
+        },
+        "lie_penalties": {
+            "rough": 0.20,
+            "bunker": 0.35
+        }
+    }
+  },
+  "driver_displacement_to_lie": {
+      "15": "fairway",
+      "25": "light_rough",
+      "35": "heavy_rough",
+      "1000": "recovery"
+  }
+}
