@@ -19,7 +19,6 @@ struct SettingsView: View {
     @State private var showingClubSelection = false
     @State private var showingCourseList = false
     @State private var showingOnboarding = false
-    @State private var showingTermsOfService = false
     @State private var showingDeleteConfirmation = false
     @State private var showingDeleteSuccessAlert = false
     @State private var confirmationText = ""
@@ -36,8 +35,8 @@ struct SettingsView: View {
     private var customClubs: FetchedResults<Club>
     
     var body: some View {
-        NavigationView {
-            List {
+        NavigationStack {
+            Form {
                 // About Section
                 Section(header: Text("About").foregroundColor(.appSoftBlack)) {
                     HStack {
@@ -47,10 +46,10 @@ struct SettingsView: View {
                             .foregroundColor(.appRichAccent)
                     }
                     
-                    Button("View Terms of Service") {
-                        showingTermsOfService = true
-                    }
-                    .foregroundColor(.appPrimaryAccent)
+                    Link("View Terms of Service", destination: URL(string: "https://www.quantifiedgolf.com/terms")!)
+                        .foregroundColor(.appPrimaryAccent)
+                    Link("View Privacy Policy", destination: URL(string: "https://www.quantifiedgolf.com/privacy")!)
+                        .foregroundColor(.appPrimaryAccent)
                 }
                 
                 // User Preferences Section
@@ -131,10 +130,6 @@ struct SettingsView: View {
             }
             .background(Color.appCreamyWhite)
             .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.large)
-            .toolbarColorScheme(.dark, for: .navigationBar)
-            .toolbarBackground(Color.appNeutralStone, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
             .sheet(isPresented: $showingCustomFields) {
                 NavigationView {
                     CustomAttributeListView()
@@ -154,40 +149,6 @@ struct SettingsView: View {
                 OnboardingView(onComplete: {
                     showingOnboarding = false
                 })
-            }
-            .sheet(isPresented: $showingTermsOfService) {
-                TermsOfServiceView()
-            }
-            .alert("Delete All Data", isPresented: $showingDeleteConfirmation) {
-                TextField("Type 'delete' to confirm", text: $confirmationText)
-                    .autocapitalization(.none)
-                Button("Delete", role: .destructive) {
-                    if confirmationText == "delete" {
-                        deleteAllData()
-                        showingDeleteSuccessAlert = true
-                    }
-                }
-                .disabled(confirmationText != "delete")
-                Button("Cancel", role: .cancel) {
-                    confirmationText = ""
-                }
-            } message: {
-                Text("This will permanently delete all your games and shots, but keep your clubs. This action cannot be undone. Please type 'delete' to confirm.")
-            }
-            .sheet(isPresented: $showingShareSheet) {
-                if let url = exportURL {
-                    ShareSheet(activityItems: [url])
-                }
-            }
-            .alert("Export Failed", isPresented: $showingExportAlert) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Could not export data. There may be no data to export or an error occurred.")
-            }
-            .alert("Success", isPresented: $showingDeleteSuccessAlert) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("All your data has been successfully deleted.")
             }
         }
     }

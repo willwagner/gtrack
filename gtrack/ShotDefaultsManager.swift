@@ -21,16 +21,37 @@ class ShotDefaultsManager {
     private var lastChipLieType: Int16?
     private var lastChipLieSide: Int16?
     private var lastChipLieSlope: Int16?
+    private var lastChipResultUpdown: Int16?
+    private var lastChipResultSide: Int16?
     private var lastWedgeTargetDistance: Int16?
     private var lastWedgeLieType: Int16?
     private var lastWedgeLieSide: Int16?
     private var lastWedgeLieSlope: Int16?
     private var lastWedgeWindSpeed: Int16?
     private var lastWedgeWindDirection: Int16?
+    private var lastWedgeResultUpdown: Int16?
+    private var lastWedgeResultSide: Int16?
     private var lastWedgeID: NSManagedObjectID?
     private var lastChippingClubID: NSManagedObjectID?
+
+    // Add new properties to store complete range shot details
+    private var lastRangeShotType: Int16?
+    private var lastRangeTargetHeight: Int16?
+    private var lastRangeResultUpdown: Int16?
+    private var lastRangeStrikeUpdown: Int16?
+    private var lastRangeStrikeSide: Int16?
+    private var lastRangeResultShape: Int16?
     private var lastRangeResultDistance: Int16?
     private var lastRangeLateralDisplacement: Int16?
+
+    // Add properties for putting green practice
+    private var lastPuttingTargetDistance: Int16?
+    private var lastPuttingBreak: Int16?
+    private var lastPuttingSlope: Int16?
+    private var lastPuttingTargetHeight: Int16?
+    private var lastPuttingResultUpdown: Int16?
+    private var lastPuttingResultSide: Int16?
+    private var lastPuttingResultDistance: Int16?
 
     private init() {}
 
@@ -89,6 +110,10 @@ class ShotDefaultsManager {
         // Always remember the hole that was just played.
         self.lastHole = savedShot.hole
         
+        // Remember wind from the last shot
+        self.lastWindSpeed = savedShot.target_wind_speed
+        self.lastWindDirection = savedShot.target_wind_direction
+        
         self.lastTargetDistance = savedShot.target_distance
         
         if let clubUsed = savedShot.club {
@@ -115,6 +140,8 @@ class ShotDefaultsManager {
             self.lastChipLieType = savedShot.lie_type
             self.lastChipLieSide = savedShot.lie_side
             self.lastChipLieSlope = savedShot.lie_updown
+            self.lastChipResultUpdown = savedShot.result_updown
+            self.lastChipResultSide = savedShot.result_side
         }
         
         if savedShot.type == ShotType.wedge {
@@ -124,11 +151,35 @@ class ShotDefaultsManager {
             self.lastWedgeLieSlope = savedShot.lie_updown
             self.lastWedgeWindSpeed = savedShot.target_wind_speed
             self.lastWedgeWindDirection = savedShot.target_wind_direction
+            self.lastWedgeResultUpdown = savedShot.result_updown
+            self.lastWedgeResultSide = savedShot.result_side
         }
         
         if savedShot.game?.category == GameCategory.rangeSession {
             self.lastRangeResultDistance = savedShot.result_distance
             self.lastRangeLateralDisplacement = savedShot.result_side
+            self.lastRangeResultUpdown = savedShot.result_updown
+            self.lastRangeShotType = savedShot.type
+            self.lastRangeTargetHeight = savedShot.target_height
+            self.lastRangeStrikeUpdown = savedShot.strike_updown
+            self.lastRangeStrikeSide = savedShot.strike_side
+            self.lastRangeResultShape = savedShot.result_shape
+            self.lastLieType = savedShot.lie_type
+            self.lastTargetDistance = savedShot.target_distance
+            self.lastWindSpeed = savedShot.target_wind_speed
+            self.lastWindDirection = savedShot.target_wind_direction
+        }
+        
+        if savedShot.game?.category == GameCategory.puttingGreen {
+            // Preshot values
+            self.lastPuttingTargetDistance = savedShot.target_distance
+            self.lastPuttingBreak = savedShot.putt_break
+            self.lastPuttingSlope = savedShot.putt_slope
+            self.lastPuttingTargetHeight = savedShot.target_height
+            // Result values
+            self.lastPuttingResultUpdown = savedShot.result_updown
+            self.lastPuttingResultSide = savedShot.result_side
+            self.lastPuttingResultDistance = savedShot.result_distance
         }
     }
 
@@ -139,6 +190,16 @@ class ShotDefaultsManager {
         if let putter = findClub(named: ClubName.putter, in: context) {
             shot.club = putter
         }
+        
+        // Apply all preshot and result values from the last putt to create a duplicate.
+        shot.target_distance = self.lastPuttingTargetDistance ?? 120 // Default 10ft
+        shot.putt_break = self.lastPuttingBreak ?? 0
+        shot.putt_slope = self.lastPuttingSlope ?? 0
+        shot.target_height = self.lastPuttingTargetHeight ?? 0
+        
+        shot.result_updown = self.lastPuttingResultUpdown ?? 0
+        shot.result_side = self.lastPuttingResultSide ?? 0
+        shot.result_distance = self.lastPuttingResultDistance ?? 0
     }
     
     private func applyChippingPracticeDefaults(for shot: Shot, from context: NSManagedObjectContext) {
@@ -155,6 +216,10 @@ class ShotDefaultsManager {
         shot.lie_type = self.lastChipLieType ?? LieType.fairway
         shot.lie_side = self.lastChipLieSide ?? 0
         shot.lie_updown = self.lastChipLieSlope ?? 0
+        
+        // Also apply the result from the previous chip
+        shot.result_updown = self.lastChipResultUpdown ?? 0
+        shot.result_side = self.lastChipResultSide ?? 0
     }
     
     /// Applies special defaults if the new shot is a putt immediately following a missed putt.
@@ -334,6 +399,10 @@ class ShotDefaultsManager {
         shot.lie_updown = self.lastWedgeLieSlope ?? 0
         shot.target_wind_speed = self.lastWedgeWindSpeed ?? 0
         shot.target_wind_direction = self.lastWedgeWindDirection ?? 1
+        
+        // Also apply the result from the previous wedge shot
+        shot.result_updown = self.lastWedgeResultUpdown ?? 0
+        shot.result_side = self.lastWedgeResultSide ?? 0
     }
     
     private func applyRangeSessionDefaults(for shot: Shot, from context: NSManagedObjectContext) {
@@ -341,12 +410,20 @@ class ShotDefaultsManager {
             shot.club = lastClub
         }
         
+        shot.type = self.lastRangeShotType ?? ShotType.approach
         shot.target_distance = self.lastTargetDistance ?? 100
         shot.lie_type = self.lastLieType ?? LieType.tee
         shot.target_wind_speed = self.lastWindSpeed ?? 0
         shot.target_wind_direction = self.lastWindDirection ?? 1
+        shot.target_height = self.lastRangeTargetHeight ?? 0
+        
+        // Also copy the result and strike from the previous shot as a starting point
         shot.result_distance = self.lastRangeResultDistance ?? shot.target_distance
         shot.result_side = self.lastRangeLateralDisplacement ?? 0
+        shot.result_updown = self.lastRangeResultUpdown ?? 0
+        shot.strike_updown = self.lastRangeStrikeUpdown ?? 0
+        shot.strike_side = self.lastRangeStrikeSide ?? 0
+        shot.result_shape = self.lastRangeResultShape ?? 1 // Default to Straight
     }
     
     private func applyStandardGameDefaults(for shot: Shot, with defaults: ShotDefaults?, from context: NSManagedObjectContext) {
@@ -418,8 +495,11 @@ class ShotDefaultsManager {
     
     private func applyWindDefaults(for newShot: Shot, from previousShot: Shot?, in game: Game) {
         guard let previous = previousShot else {
-            newShot.target_wind_speed = self.lastWindSpeed ?? game.wind_speed
-            newShot.target_wind_direction = self.lastWindDirection ?? 1
+            // This is the first shot of the round, so use the game's settings.
+            newShot.target_wind_speed = game.wind_speed
+            // Game object doesn't have a wind direction, so we'll default it. A better
+            // implementation might be to add this to the Game entity.
+            newShot.target_wind_direction = 1 // Headwind default
             return
         }
 
@@ -440,6 +520,7 @@ class ShotDefaultsManager {
             return
         }
         
+        // For all other cases, use the wind from the most recent shot.
         newShot.target_wind_speed = self.lastWindSpeed ?? game.wind_speed
         newShot.target_wind_direction = self.lastWindDirection ?? 1
     }

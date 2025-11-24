@@ -21,11 +21,11 @@ fileprivate enum ActiveSheet: Identifiable {
 struct RoundDetailView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @ObservedObject var game: Game
-    
+
     /// The fetched shots for the current game, sorted by creation date.
     @FetchRequest
     private var shots: FetchedResults<Shot>
-    
+
     /// State variable to control the presentation of all sheets.
     @State private var activeSheet: ActiveSheet?
     /// A state variable to track the result of the shot editor.
@@ -97,18 +97,16 @@ struct RoundDetailView: View {
                 ShotTypeSelectionView(
                     previousShot: previousShot, // Pass the most recent shot
                     onShotTypeSelected: { defaults in
-                        self.activeSheet = nil // Dismiss sheet
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            self.shotSaveResult = nil // Reset before showing the editor
-                            self.activeSheet = .shotEditor(.new(
-                                gameID: game.objectID,
-                                defaults: defaults,
-                                previousShotID: previousShotID
-                            ))
-                        }
+                        self.shotSaveResult = nil // Reset before showing the editor
+                        self.activeSheet = .shotEditor(.new(
+                            id: UUID(),
+                            gameID: game.objectID,
+                            defaults: defaults,
+                            previousShotID: previousShotID
+                        ))
                     }, context: viewContext)
             case .editRound:
-                EditRoundView(game: game)
+                EditRoundView(game: game, isComplete: .constant(false))
             }
         }
     }
@@ -135,7 +133,7 @@ struct RoundDetailView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                 let puttDefaults = ShotDefaults(type: ShotType.putt, defaultClubName: nil, defaultLie: nil, defaultDistance: nil)
                 self.shotSaveResult = nil
-                self.activeSheet = .shotEditor(.new(gameID: game.objectID, defaults: puttDefaults, previousShotID: savedShotID))
+                self.activeSheet = .shotEditor(.new(id: UUID(), gameID: game.objectID, defaults: puttDefaults, previousShotID: savedShotID))
             }
         case .cancelled:
             // Do nothing on cancellation.
@@ -180,16 +178,26 @@ struct RoundDetailView: View {
         
         if game.category == GameCategory.puttingGreen {
             let defaults = ShotDefaults(type: ShotType.putt, defaultClubName: "Putter", defaultLie: nil, defaultDistance: nil)
-            self.activeSheet = .shotEditor(.new(gameID: game.objectID, defaults: defaults, previousShotID: self.latestShotID ?? self.shots.first?.objectID))
+            self.activeSheet = .shotEditor(.new(
+                id: UUID(),
+                gameID: game.objectID,
+                defaults: defaults,
+                previousShotID: self.latestShotID ?? self.shots.first?.objectID
+            ))
         } else {
-            self.activeSheet = .shotEditor(.new(gameID: game.objectID, defaults: nil, previousShotID: self.latestShotID ?? self.shots.first?.objectID))
+            self.activeSheet = .shotEditor(.new(
+                id: UUID(),
+                gameID: game.objectID,
+                defaults: nil,
+                previousShotID: self.latestShotID ?? self.shots.first?.objectID
+            ))
         }
     }
     
     private func deleteShots(offsets: IndexSet) {
         withAnimation {
             offsets.map { shots[$0] }.forEach(viewContext.delete)
-            
+
             do {
                 try viewContext.save()
             } catch {
@@ -204,12 +212,20 @@ struct EditRoundView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.dismiss) private var dismiss
     
+    enum Mode {
+        case create, edit
+    }
+    
     @ObservedObject var game: Game
+    var mode: Mode = .edit
+    @Binding var isComplete: Bool
     
     @State private var selectedDate: Date
     @State private var selectedCourse: Course?
-    @State private var selectedCategory: String
     @State private var selectedWeather: Int16
+    @State private var windSpeed: Int16
+    @State private var temperature: Int16
+    @State private var showingNewCourseSheet = false
     
     private var selectedWeatherString: Binding<String> {
         Binding<String>(
@@ -229,23 +245,37 @@ struct EditRoundView: View {
         animation: .default)
     private var courses: FetchedResults<Course>
     
-    init(game: Game) {
+    init(game: Game, mode: Mode = .edit, isComplete: Binding<Bool>) {
         self.game = game
+        self.mode = mode
+        self._isComplete = isComplete
+        
         _selectedDate = State(initialValue: game.created_on ?? Date())
         _selectedCourse = State(initialValue: game.course)
-        _selectedCategory = State(initialValue: game.category ?? GameCategory.casual)
         _selectedWeather = State(initialValue: game.weather)
+        _windSpeed = State(initialValue: game.wind_speed)
+        _temperature = State(initialValue: game.temperature)
     }
     
     var body: some View {
         Form {
             Section(header: Text("Details").foregroundColor(.appSoftBlack)) {
                 DatePicker("Date", selection: $selectedDate)
-                Picker("Course", selection: $selectedCourse) {
-                    Text("No Course").tag(nil as Course?)
-                    ForEach(courses) { course in
-                        Text(course.name ?? "Unknown Course").tag(course as Course?)
+                
+                HStack {
+                    Picker("Course", selection: $selectedCourse) {
+                        Text("No Course").tag(nil as Course?)
+                        ForEach(courses) { course in
+                            Text(course.name ?? "Unknown Course").tag(course as Course?)
+                        }
                     }
+                    
+                    Spacer()
+                    
+                    Button(action: { showingNewCourseSheet = true }) {
+                        Image(systemName: "plus.circle.fill")
+                    }
+                    .buttonStyle(.plain)
                 }
                 .foregroundColor(.appSoftBlack)
             }
@@ -257,30 +287,38 @@ struct EditRoundView: View {
                     }
                 }
                 .foregroundColor(.appSoftBlack)
+                
+                Stepper("Wind Speed: \(windSpeed) MPH", value: $windSpeed, in: 0...100)
+                Stepper("Temperature: \(temperature)°F", value: $temperature, in: 0...120)
             }
         }
         .background(Color.appCreamyWhite)
-        .navigationTitle("Edit Round")
+        .navigationTitle(mode == .create ? "Round Details" : "Edit Round")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel", action: { dismiss() })
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save", action: saveChanges)
+                Button(mode == .create ? "Start Round" : "Save", action: saveChangesAndDismiss)
             }
+        }
+        .sheet(isPresented: $showingNewCourseSheet) {
+            NewCourseView()
         }
     }
     
-    private func saveChanges() {
+    private func saveChangesAndDismiss() {
         game.created_on = selectedDate
         game.course = selectedCourse
-        game.category = selectedCategory
         game.weather = selectedWeather
+        game.wind_speed = windSpeed
+        game.temperature = temperature
         
-        do {
-            try viewContext.save()
+    do {
+        try viewContext.save()
+            isComplete = true
             dismiss()
-        } catch {
+    } catch {
             print("Error saving changes: \(error)")
         }
     }
@@ -306,8 +344,8 @@ struct RoundDetailView_Previews: PreviewProvider {
         
         return NavigationView {
             RoundDetailView(game: newGame)
-                .environment(\.managedObjectContext, viewContext)
-        }
+        .environment(\.managedObjectContext, viewContext)
+} 
     }
 }
 #endif 

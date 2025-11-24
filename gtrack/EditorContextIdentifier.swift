@@ -22,19 +22,27 @@ struct ShotDefaults {
  An enum to identify the context in which the ShotEditorView is presented.
  It can be for creating a new shot (with an associated game) or editing an existing one.
  */
-enum EditorContextIdentifier: Identifiable {
-    case new(gameID: NSManagedObjectID, defaults: ShotDefaults?, previousShotID: NSManagedObjectID? = nil)
+enum EditorContextIdentifier {
+    case new(id: UUID, gameID: NSManagedObjectID, defaults: ShotDefaults?, previousShotID: NSManagedObjectID?)
     case edit(shotID: NSManagedObjectID)
+    
+    var navigationTitle: String {
+        switch self {
+        case .new:
+            return "New Shot"
+        case .edit:
+            return "Edit Shot"
+        }
+    }
+}
 
-    /// A stable identifier for the context, conforming to the `Identifiable` protocol.
+extension EditorContextIdentifier: Identifiable {
     var id: String {
         switch self {
-        case .new(let gameID, _, _):
-            // The ID for a new shot is based on the game's ID plus a "new" suffix.
-            return gameID.uriRepresentation().absoluteString + "-new"
+        case .new(let id, _, _, _):
+            return "new-\(id.uuidString)"
         case .edit(let shotID):
-            // The ID for an existing shot is based on its own object ID.
-            return "edit-\(shotID.uriRepresentation().absoluteString)"
+            return shotID.uriRepresentation().absoluteString
         }
     }
 } 

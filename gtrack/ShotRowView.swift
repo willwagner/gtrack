@@ -101,9 +101,9 @@ struct ShotRowView: View {
             if shot.outcome == ShotOutcome.mishit {
                 return "Mishit"
             }
-            let distance = shot.result_distance
-            let unit = "yards"
-            return "\(distance) \(unit)"
+            let resultDistance = shot.result_distance
+            let adjustedDistance = shot.adjustedDistance
+            return "\(resultDistance)yds (\(adjustedDistance)yds adj)"
         }
     }
     

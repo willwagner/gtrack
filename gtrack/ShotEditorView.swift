@@ -111,85 +111,68 @@ struct ShotEditorView: View {
     }
 
     var body: some View {
-        VStack { // Main container
-            // Conditionally display Preshot or Result form
-            if currentStep == .preshot {
-                    if let currentShot = shot {
-                        PreshotFormView(shot: currentShot, temporaryContext: temporaryContext)
-                    } else {
-                        // Placeholder while shot object is loading.
-                        Text("Loading Preshot details...")
-                    }
-            } else { // currentStep is .result
-                    if let currentShot = shot {
-                        ResultFormView(shot: currentShot, temporaryContext: temporaryContext)
-                    } else {
-                        // Placeholder while shot object is loading.
-                        Text("Loading Result details...")
-                }
-            }
-            
-            // Bottom navigation buttons
-            HStack {
-                // "Previous" or "Cancel" button
-                Button(action: {
-                    if currentStep == .result {
-                        currentStep = .preshot
-                    } else {
-                        cancelAndDismiss()
-                    }
-                }) {
-                    Text(currentStep == .result ? "Previous" : "Cancel")
-                        .frame(maxWidth: .infinity)
-                }
-
-                // "Next" or "Save" button
-                Button(action: {
-                    if currentStep == .preshot {
-                        // When moving to the result step, default the result distance.
-                        if let currentShot = shot {
-                            currentShot.result_distance = currentShot.target_distance
+        NavigationView {
+            VStack {
+                if let shot = shot {
+                    Picker("Step", selection: $currentStep) {
+                        ForEach(ShotEditorStep.allCases) { step in
+                            Text(step.rawValue).tag(step)
                         }
-                        currentStep = .result
-                    } else {
-                        // If on the last step, this is a save and dismiss action
-                        saveAndDismiss()
                     }
-                }) {
-                    Text(currentStep == .preshot ? "Next" : "Save")
-                        .frame(maxWidth: .infinity)
+                    .pickerStyle(SegmentedPickerStyle())
+                    .padding(.horizontal)
+                    .onChange(of: currentStep) {
+                        completedSteps.insert(currentStep)
+                    }
+
+                    TabView(selection: $currentStep) {
+                        PreshotFormView(shot: shot, temporaryContext: temporaryContext)
+                            .tag(ShotEditorStep.preshot)
+
+                        ResultFormView(shot: shot, temporaryContext: temporaryContext)
+                            .tag(ShotEditorStep.result)
+                    }
+                    .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                } else {
+                    ProgressView()
+                        .onAppear {
+                            // Based on the context, initialize a new shot or fetch an existing one.
+                            switch editorContext {
+                            case .new(_, let gameID, let defaults, let previousShotID):
+                                initializeNewShot(gameID: gameID, defaults: defaults, previousShotID: previousShotID)
+                            case .edit(let shotID):
+                                editExistingShot(with: shotID)
+                            }
+                        }
                 }
-                .buttonStyle(.borderedProminent)
             }
-            .padding()
-        }
-        .onAppear { // Executes code when the view appears.
-            UIApplication.shared.isIdleTimerDisabled = true
-            switch editorContext {
-            case .new(let gameID, let defaults, let previousShotID):
-                initializeNewShot(gameID: gameID, defaults: defaults, previousShotID: previousShotID)
-            case .edit(let shotID):
-                editExistingShot(with: shotID)
+            .background(Color.appCreamyWhite)
+            .navigationTitle(editorContext.navigationTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Cancel", action: cancelAndDismiss)
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Save", action: saveAndDismiss)
+                        .disabled(!canSave)
+                }
+            }
+            .alert("Gimme Putt?", isPresented: $showGimmeAlert) {
+                Button("Made it", action: handleGimmeMade)
+                Button("Missed it", action: handleGimmeMissed)
+            } message: {
+                Text("Did you make the gimme putt?")
             }
         }
-        .onDisappear {
-            UIApplication.shared.isIdleTimerDisabled = false
-        }
-        .onChange(of: scenePhase) {
-            // When the app moves to the background, save a draft of a *new* shot.
-            if scenePhase == .inactive || scenePhase == .background {
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            if newPhase == .background {
+                // Save a draft of the shot when the app is backgrounded.
                 saveDraft()
             }
         }
-        .alert("Gimme Putt?", isPresented: $showGimmeAlert) {
-            Button("Yes, Made It") { handleGimmeMade() }
-            Button("No, Missed Again") { handleGimmeMissed() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("You missed by less than 3 feet. Did you make the next putt?")
-        }
     }
-
+    
     private func cancelAndDismiss() {
         // Discard any unsaved changes in the temporary context.
         temporaryContext.rollback()
@@ -203,7 +186,9 @@ struct ShotEditorView: View {
     private func initializeNewShot(gameID: NSManagedObjectID, defaults: ShotDefaults?, previousShotID: NSManagedObjectID?) {
             temporaryContext.perform {
                 // Check if a shot has already been initialized for this context to prevent re-running.
-                guard self.shot == nil else { return }
+                guard self.shot == nil else {
+                    return
+                }
 
                 let newShot = Shot(context: temporaryContext)
                 
@@ -330,13 +315,16 @@ struct ShotEditorView: View {
 
     /// Saves the current shot and then dismisses the view.
     private func saveAndDismiss() {
-        guard let shotToSave = self.shot else { return }
+        guard let shotToSave = self.shot else {
+            return
+        }
 
-        // Check for the "gimme" putt scenario
+        // Check for the "gimme" putt scenario, but not during putting practice.
         let isMissedPutt = shotToSave.type == ShotType.putt && shotToSave.result_distance > 0
         let isGimmeRange = shotToSave.result_distance < 36 // 36 inches = 3 feet
+        let isPuttingPractice = shotToSave.game?.category == GameCategory.puttingGreen
 
-        if isMissedPutt && isGimmeRange {
+        if isMissedPutt && isGimmeRange && !isPuttingPractice {
             showGimmeAlert = true
         } else {
             // Standard save flow
@@ -349,7 +337,9 @@ struct ShotEditorView: View {
     }
 
     private func handleGimmeMade() {
-        guard let missedPutt = self.shot else { return }
+        guard let missedPutt = self.shot, missedPutt.type == ShotType.putt else {
+            return
+        }
 
         // 1. Save the initial missed putt
         ShotDefaultsManager.shared.updateLastUsedValues(from: missedPutt)
@@ -431,7 +421,7 @@ private let itemFormatter: DateFormatter = {
     // Provide previews for both new shot and edit shot scenarios.
     return Group {
         ShotEditorView(
-            editorContext: .new(gameID: game.objectID, defaults: nil, previousShotID: nil),
+            editorContext: .new(id: UUID(), gameID: game.objectID, defaults: nil, previousShotID: nil),
             mainContext: viewContext,
             saveResult: .constant(nil)
         )

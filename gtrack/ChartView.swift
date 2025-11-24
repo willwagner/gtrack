@@ -359,24 +359,45 @@ struct ChartView: View {
     
     private var fullShotScaleDomains: (x: ClosedRange<Double>, y: ClosedRange<Double>) {
         let allPoints = viewModel.plotPoints
-        guard !allPoints.isEmpty else {
+        let legendItems = viewModel.legendItems.filter { $0.isVisible }
+        
+        guard !allPoints.isEmpty || !legendItems.isEmpty else {
             return (x: -50...50, y: 0...100)
         }
 
-        let allX = allPoints.map { $0.lateral }
-        let maxAbsX = allX.map(abs).max() ?? 50
-
-        let allY = allPoints.map { $0.distance }
-        let minY = allY.min() ?? 0
-        let maxY = allY.max() ?? 100
+        // Calculate min/max from individual points
+        let allXPoints = allPoints.map { $0.lateral }
+        let allYPoints = allPoints.map { $0.distance }
         
-        let xSpan = maxAbsX * 2
+        var minX = allXPoints.min() ?? 0
+        var maxX = allXPoints.max() ?? 0
+        var minY = allYPoints.min() ?? 0
+        var maxY = allYPoints.max() ?? 0
+
+        // Expand min/max to include dispersion ovals
+        for item in legendItems {
+            let stats = item.stats
+            let ovalMinX = stats.avgLateral - (stats.lateralDispersionWidth / 2)
+            let ovalMaxX = stats.avgLateral + (stats.lateralDispersionWidth / 2)
+            let ovalMinY = stats.avgDistance - (stats.verticalDispersionHeight / 2)
+            let ovalMaxY = stats.avgDistance + (stats.verticalDispersionHeight / 2)
+            
+            minX = min(minX, ovalMinX)
+            maxX = max(maxX, ovalMaxX)
+            minY = min(minY, ovalMinY)
+            maxY = max(maxY, ovalMaxY)
+        }
+        
+        // Determine the largest span (width or height) to make the chart square
+        let xSpan = maxX - minX
         let ySpan = maxY - minY
         let maxSpan = max(xSpan, ySpan) * 1.1 // Add 10% padding
         
-        let xDomain = (-maxSpan / 2)...(maxSpan / 2)
+        // Center the x-domain
+        let avgX = (minX + maxX) / 2
+        let xDomain = (avgX - maxSpan / 2)...(avgX + maxSpan / 2)
         
-        // Center the y-domain around the average distance
+        // Center the y-domain
         let avgY = (minY + maxY) / 2
         let yDomain = (avgY - maxSpan / 2)...(avgY + maxSpan / 2)
         

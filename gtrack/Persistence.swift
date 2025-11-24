@@ -30,6 +30,12 @@ class PersistenceController: ObservableObject {
         ("Putter", ClubType.putter, 17)
     ]
 
+    static let defaultClubsToOwn: Set<String> = [
+        "Driver", "3 Wood", "5 Wood",
+        "4 Iron", "5 Iron", "6 Iron", "7 Iron", "8 Iron", "9 Iron",
+        "Pitching Wedge", "Gap Wedge", "Sand Wedge", "Lob Wedge", "Putter"
+    ]
+
     /// A published property (though likely unused directly in SwiftUI views, kept for potential future use).
     /// This property was previously used for navigation related to game creation.
     @Published var gameToNavigateAfterCreation: Game? // Marked for potential removal if not used elsewhere.
@@ -121,7 +127,7 @@ class PersistenceController: ObservableObject {
                     newClub.club_type = clubData.type
                     newClub.is_custom = false // Mark as not custom
                     newClub.order = Int16(index) // Assign order based on array index
-                    newClub.is_owned = false // Set isOwned to false for default clubs
+                    newClub.is_owned = PersistenceController.defaultClubsToOwn.contains(clubData.name)
                 }
                 try context.save()
                 print("Default clubs loaded successfully.")

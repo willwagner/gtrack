@@ -32,7 +32,6 @@ struct DataView: View {
     private let dataDeletedPublisher = NotificationCenter.default.publisher(for: NotificationNames.dataDeleted)
 
     var body: some View {
-        // NavigationStack manages the navigation path for pushing and popping views.
         NavigationStack(path: $navigationManager.navigationPath) {
             VStack { // Explicitly wrap List and Text in a VStack for layout control.
                 List {
@@ -47,10 +46,7 @@ struct DataView: View {
                 }
                 .id(viewID)
             }
-            .navigationTitle("My Golf Data") // Sets the title for the navigation bar.
-            .toolbarColorScheme(.dark, for: .navigationBar)
-            .toolbarBackground(Color.appPrimaryAccent, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .navigationTitle("Data")
             .toolbar { // Configures toolbar items for the navigation bar.
                 ToolbarItem(placement: .navigationBarTrailing) {
                     EditButton() // Provides a system-standard edit button for the list.
@@ -72,27 +68,27 @@ struct DataView: View {
                     Text("Error: Game not found.") // Error message if game object cannot be fetched.
                 }
             }
-        }
-        // Presents NewGameView as a sheet.
-        .sheet(isPresented: $showingNewGameSheet) {
-            NewGameView()
-                .environment(\.managedObjectContext, viewContext)
-                .environmentObject(navigationManager)
-                .onDisappear {
-                    // Logic to trigger navigation to the newly created game after the sheet dismisses.
-                    if let game = navigationManager.gameToNavigateAfterCreation {
-                        // Pushes the gameID onto the NavigationStack path after a short delay
-                        // to ensure the sheet has fully dismissed, preventing navigation issues.
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            navigationManager.navigationPath.append(game.objectID)
-                            navigationManager.gameToNavigateAfterCreation = nil // Clears the game after navigation.
+            // Presents NewGameView as a sheet.
+            .sheet(isPresented: $showingNewGameSheet) {
+                NewGameView()
+                    .environment(\.managedObjectContext, viewContext)
+                    .environmentObject(navigationManager)
+                    .onDisappear {
+                        // Logic to trigger navigation to the newly created game after the sheet dismisses.
+                        if let game = navigationManager.gameToNavigateAfterCreation {
+                            // Pushes the gameID onto the NavigationStack path after a short delay
+                            // to ensure the sheet has fully dismissed, preventing navigation issues.
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                navigationManager.navigationPath.append(game.objectID)
+                                navigationManager.gameToNavigateAfterCreation = nil // Clears the game after navigation.
+                            }
                         }
                     }
-                }
-        }
-        .onReceive(dataDeletedPublisher) { _ in
-            navigationManager.navigationPath = NavigationPath()
-            self.viewID = UUID()
+            }
+            .onReceive(dataDeletedPublisher) { _ in
+                navigationManager.navigationPath = NavigationPath()
+                self.viewID = UUID()
+            }
         }
     }
 

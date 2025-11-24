@@ -7,6 +7,7 @@
 
 import SwiftUI
 import CoreData
+import Combine
 
 class ChartViewModel: ObservableObject {
     @Published var chartName: String
@@ -25,6 +26,7 @@ class ChartViewModel: ObservableObject {
     private var filterLogic: FilterLogic
     private var savedChart: SavedChart?
     private var context: NSManagedObjectContext?
+    private var cancellables = Set<AnyCancellable>()
     
     let chartType: ChartType
 
@@ -69,6 +71,7 @@ class ChartViewModel: ObservableObject {
         self.chartType = chartType
         self.chartName = "Untitled Chart"
         
+        setupSubscribers()
         calculateAllStatistics()
         updatePlottablePoints()
     }
@@ -117,8 +120,17 @@ class ChartViewModel: ObservableObject {
         self.savedChart = savedChart
         self.context = context
         
+        setupSubscribers()
         calculateAllStatistics()
         updatePlottablePoints()
+    }
+    
+    private func setupSubscribers() {
+        $useAdjustedDistance
+            .sink { [weak self] _ in
+                self?.updatePlottablePoints()
+            }
+            .store(in: &cancellables)
     }
     
     var yAxisRange: ClosedRange<Double> {
@@ -222,7 +234,7 @@ class ChartViewModel: ObservableObject {
                 let distance: Double
                 switch chartType {
                 case .fullShot:
-                    distance = useAdjustedDistance ? shot.adjustedDistance : Double(shot.result_distance)
+                    distance = useAdjustedDistance ? Double(shot.adjustedDistance) : Double(shot.result_distance)
                 case .putting, .chipping, .wedge:
                     distance = Double(shot.result_updown)
                 }

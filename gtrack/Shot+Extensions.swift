@@ -2,26 +2,28 @@ import Foundation
 import CoreData
 
 extension Shot {
-    var adjustedDistance: Double {
-        let actualDistance = Double(self.result_distance)
-        let windSpeed = Double(self.target_wind_speed)
-        // 0: Downwind, 1: Headwind, 2: Crosswind (L), 3: Crosswind (R)
-        let windDirection = self.target_wind_direction
-        let targetHeight = Double(self.target_height)
+    /// Calculates the wind-adjusted distance for a shot.
+    var adjustedDistance: Int16 {
+        let distance = Double(self.result_distance)
+        let speed = Double(self.target_wind_speed)
+        let direction = self.target_wind_direction
 
-        var adjustedDistance = actualDistance
-        
-        // Adjust for wind
-        if windDirection == 1 { // Headwind
-            adjustedDistance += windSpeed * 2.0
-        } else if windDirection == 0 { // Downwind
-            adjustedDistance -= windSpeed * 1.0
+        // Wind adjustment is 1% per 1 MPH
+        let adjustmentFactor = speed * 0.01
+        var adjustedDistance = distance
+
+        // Note: The integer values for wind direction are not explicitly defined as constants
+        // in a way that's easily accessible here. We rely on the convention:
+        // 0 = Downwind, 1 = Headwind.
+        if direction == 1 { // Headwind
+            adjustedDistance = distance / (1.0 - adjustmentFactor)
+        } else if direction == 0 { // Tailwind (Downwind)
+            // User model: tailwind effect is half of headwind effect.
+            adjustedDistance = distance / (1.0 + (adjustmentFactor * 0.5))
         }
-        
-        // Adjust for elevation change
-        adjustedDistance += targetHeight
-        
-        return adjustedDistance
+        // Crosswinds (2 and 3) have no effect on distance in this model.
+
+        return Int16(adjustedDistance.rounded())
     }
 
     static func calculateStats(for shots: [Shot], chartType: ChartType) -> (
@@ -46,7 +48,7 @@ extension Shot {
         let getDistance: (Shot) -> Double = { shot in
             switch chartType {
             case .fullShot:
-                return shot.adjustedDistance
+                return Double(shot.adjustedDistance)
             case .putting:
                 return Double(shot.result_updown) // Inches
             case .chipping, .wedge:

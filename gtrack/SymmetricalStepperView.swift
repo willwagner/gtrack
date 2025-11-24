@@ -34,6 +34,7 @@ struct SymmetricalStepperView: View {
             }
             .pickerStyle(.menu)
             .labelsHidden()
+            .fixedSize()
 
             Button(action: { stepValue(by: 1) }) {
                 Image(systemName: incrementIcon)

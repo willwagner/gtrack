@@ -50,12 +50,9 @@ struct ResultFormView: View {
             }
 
             if isPutter {
-                // For a new putt, default to "Made it". For an existing putt, derive from data.
-                if shot.isInserted {
-                    self.puttIsHoled = true
-                } else {
-                    self.puttIsHoled = shot.result_side == 0 && shot.result_updown == 0
-                }
+                // The `shot` object has already been pre-filled with defaults from the ShotDefaultsManager.
+                // The state of the toggle should be derived directly from that data, not assumed.
+                self.puttIsHoled = shot.result_distance == 0
             }
             if shot.type == ShotType.chip {
                 if shot.isInserted {
@@ -108,6 +105,16 @@ struct ResultFormView: View {
                     .pickerStyle(.segmented)
 
                     if !chipIsHoled {
+                        SymmetricalStepperView(
+                           title: "Long/Short",
+                           value: $shot.result_updown,
+                           unit: "ft",
+                           negativeLabel: "Short",
+                           positiveLabel: "Long",
+                           decrementIcon: "arrow.down.circle",
+                           incrementIcon: "arrow.up.circle"
+                       )
+                       
                          SymmetricalStepperView(
                             title: "Left/Right",
                             value: $shot.result_side,
@@ -115,23 +122,13 @@ struct ResultFormView: View {
                             negativeLabel: "Left",
                             positiveLabel: "Right"
                         )
-                        
-                        SymmetricalStepperView(
-                            title: "Long/Short",
-                            value: $shot.result_updown,
-                            unit: "yds",
-                            negativeLabel: "Short",
-                            positiveLabel: "Long",
-                            decrementIcon: "arrow.down.circle",
-                            incrementIcon: "arrow.up.circle"
-                        )
                     }
                 } else {
                     // For a Drive (Full Shot + Driver), we want the user to input the total distance.
-                    if shot.type == ShotType.fullShot && shot.club?.club_type == ClubType.driver {
+                    if shot.type == ShotType.fullShot || shot.type == ShotType.approach {
                         StepperInputView(title: "Actual Distance", value: $shot.result_distance, unit: "yds")
                     } else {
-                        // For other shots (Approach, etc.), we want the user to input how far they missed by.
+                        // For other shots (e.g., pitch, punch), we want the user to input how far they missed by.
                         SymmetricalStepperView(
                             title: "Long/Short",
                             value: $shot.result_updown,
@@ -295,7 +292,7 @@ struct ResultFormView: View {
             shot.result_distance = Int16(round(sqrt(pow(Double(shot.result_updown), 2) + pow(Double(shot.result_side), 2))))
         } 
         // For other shots, result_distance is the total distance the ball traveled.
-        else {
+        else if shot.type != ShotType.approach && shot.type != ShotType.fullShot {
             shot.result_distance = shot.target_distance + shot.result_updown
         }
     }

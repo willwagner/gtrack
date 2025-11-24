@@ -36,9 +36,7 @@ struct HomeView: View {
             .background(Color.appCreamyWhite)
             .navigationTitle("Quantified Golf")
             .navigationBarTitleDisplayMode(.large)
-            .toolbarColorScheme(.dark, for: .navigationBar)
-            .toolbarBackground(Color.appRichAccent, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.light, for: .navigationBar)
             .navigationDestination(for: NSManagedObjectID.self) { gameID in
                 if let game = viewContext.object(with: gameID) as? Game {
                     RoundDetailView(game: game)
@@ -265,4 +263,4 @@ struct HomeView: View {
     HomeView(selectedTab: .constant(.home))
         .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
         .environmentObject(NavigationManager())
-}
+} 

@@ -17,7 +17,7 @@ class StrokesGainedCalculator {
             
             guard let drivingData = data.driving[benchmark]?.distances else { return 0 }
             
-            return interpolateWedge(distance: endDistance, lie: endLie, in: drivingData)
+            return interpolateWedge(distance: Double(endDistance), lie: endLie, in: drivingData)
         }
 
         // Strokes Gained = Strokes to hole from start - Strokes to hole from end - 1

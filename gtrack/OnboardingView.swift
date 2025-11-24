@@ -5,10 +5,13 @@ struct OnboardingView: View {
     
     // The sequence of steps in the onboarding flow. This array can be easily modified
     // to add, remove, or reorder steps.
-    private let steps: [OnboardingStep] = [.welcome, .clubs, .complete]
+    private let steps: [OnboardingStep] = [.welcome, .legal, .clubs, .complete]
     
     @State private var currentStepIndex: Int = 0
+    @AppStorage("agreedLegalVersion") private var agreedLegalVersion: String = ""
     
+    private let currentLegalVersion = "1.0.0"
+
     // A computed property to get the current step.
     private var currentStep: OnboardingStep {
         steps[currentStepIndex]
@@ -26,6 +29,8 @@ struct OnboardingView: View {
     @ViewBuilder
     private var stepView: some View {
         switch currentStep {
+        case .legal:
+            legalStep
         case .welcome:
             welcomeStep
         case .clubs:
@@ -37,6 +42,49 @@ struct OnboardingView: View {
     
     // MARK: - Step Views
     
+    private var legalStep: some View {
+        VStack(spacing: 20) {
+            Spacer()
+            Text("Legalize")
+                .font(.largeTitle)
+                .fontWeight(.bold)
+                .multilineTextAlignment(.center)
+
+            Text("Please review our terms of service and privacy policy. Click the 'I Agree' button to continue")
+                .font(.body)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
+            
+            Text("TL;DR: All your data is stored only on your phone. We do collect usage and crash information on our servers in an anonymized way to make the product better.")
+                .font(.caption)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
+            
+            Link("Terms of Service", destination: URL(string: "https://www.quantifiedgolf.com/terms")!)
+                .padding(.top)
+            
+            Link("Privacy Policy", destination: URL(string: "https://www.quantifiedgolf.com/privacy")!)
+
+            Spacer()
+            
+            HStack {
+                Button("Previous") {
+                    goToPreviousStep()
+                }
+                .buttonStyle(.bordered)
+                
+                Spacer()
+
+                Button("I Agree") {
+                    agreedLegalVersion = currentLegalVersion
+                    goToNextStep()
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .padding()
+        }
+    }
+
     private var welcomeStep: some View {
         VStack(spacing: 20) {
             Spacer()
@@ -51,7 +99,7 @@ struct OnboardingView: View {
                 .frame(width: 150, height: 150)
                 .padding()
 
-            Text("Quantified Golf will track your golf game, provide insights, and show your progress. Let's begin by telling me about your clubs.")
+            Text("Quantified Golf will track your golf game, provide insights, and show your progress. Let's begin by agreeing to our terms of service and privacy policy.")
                 .font(.body)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
@@ -153,6 +201,7 @@ struct OnboardingView: View {
     // Enum to define the different steps. To add a new step, add a case here,
     // then add it to the `steps` array above, and implement its view.
     enum OnboardingStep {
+        case legal
         case welcome
         case clubs
         case complete

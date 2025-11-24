@@ -69,7 +69,7 @@ struct ClubCheatSheetView: View {
         let count = Double(recentShots.count)
         guard count > 0 else { return "No Data" }
         
-        let avgDistance = recentShots.map { $0.adjustedDistance }.reduce(0, +) / count
+        let avgDistance = recentShots.map { Double($0.adjustedDistance) }.reduce(0, +) / count
         
         let sumOfSquaredDifferences = recentShots.reduce(0) { total, shot in
             let diff = shot.result_side

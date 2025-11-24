@@ -28,7 +28,7 @@ struct InsightsView: View {
     
     var body: some View {
         if useNavigationView {
-            NavigationView {
+            NavigationStack {
                 List {
                     // Standard Reports Section
                     Section(header: Text("Standard Reports").foregroundColor(.appSoftBlack)) {
@@ -74,9 +74,6 @@ struct InsightsView: View {
                 .background(Color.appCreamyWhite)
                 .navigationTitle("Insights")
                 .navigationBarTitleDisplayMode(.large)
-                .toolbarColorScheme(.dark, for: .navigationBar)
-                .toolbarBackground(Color.appSkyBlue, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
             }
         } else {
             List {
@@ -123,10 +120,6 @@ struct InsightsView: View {
             }
             .background(Color.appCreamyWhite)
             .navigationTitle("Insights")
-            .navigationBarTitleDisplayMode(.large)
-            .toolbarColorScheme(.dark, for: .navigationBar)
-            .toolbarBackground(Color.appSkyBlue, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
         }
     }
     
