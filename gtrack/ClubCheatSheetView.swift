@@ -71,9 +71,11 @@ struct ClubCheatSheetView: View {
         
         let avgDistance = recentShots.map { Double($0.adjustedDistance) }.reduce(0, +) / count
         
+        let avgLateral = recentShots.map { Double($0.result_side) }.reduce(0, +) / count
+        
         let sumOfSquaredDifferences = recentShots.reduce(0) { total, shot in
-            let diff = shot.result_side
-            return total + (Double(diff) * Double(diff))
+            let diff = Double(shot.result_side) - avgLateral
+            return total + (diff * diff)
         }
         
         let stdDev = sqrt(sumOfSquaredDifferences / count)

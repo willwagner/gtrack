@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BE578EFC2EE7846B00F28B5C /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BE578EFB2EE7846B00F28B5C /* XCTest.framework */; platformFilter = ios; };
 		BE86E3212E1F31FC00487B4E /* gtrack.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = BE86E31F2E1F31FC00487B4E /* gtrack.xcdatamodeld */; };
 /* End PBXBuildFile section */
 
@@ -21,36 +22,94 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		BE578EFB2EE7846B00F28B5C /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Platforms/iPhoneOS.platform/Developer/Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
 		BE86E2F12E1F2F9E00487B4E /* gtrack.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = gtrack.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BE86E2FE2E1F2FA000487B4E /* gtrackTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = gtrackTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BE86E3202E1F31FC00487B4E /* gtrack.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = gtrack.xcdatamodel; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		BE674B642E77987700BF79FA /* Exceptions for "gtrack" folder in "gtrack" target */ = {
+		BE578EF02EE783A300F28B5C /* Exceptions for "gtrack" folder in "gtrackTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				gtrackTests/AdjustedDistanceTests.swift,
-				gtrackTests/StrokesGainedTests.swift,
-			);
-			target = BE86E2F02E1F2F9E00487B4E /* gtrack */;
-		};
-		BE674B652E77987700BF79FA /* Exceptions for "gtrack" folder in "gtrackTests" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				gtrackTests/AdjustedDistanceTests.swift,
-				gtrackTests/StrokesGainedTests.swift,
+				ApproachPerformanceView.swift,
+				Assets.xcassets,
+				ChartBuilderItem.swift,
+				ChartBuilderView.swift,
+				ChartDataManager.swift,
+				ChartField.swift,
+				ChartLoader.swift,
+				ChartModels.swift,
+				ChartSeriesItem.swift,
+				ChartType.swift,
+				ChartView.swift,
+				ChartViewModel.swift,
+				ChippingPerformanceView.swift,
+				"Club+Extensions.swift",
+				ClubCheatSheetView.swift,
+				ClubDistancesView.swift,
+				ClubSelectionView.swift,
+				Constants.swift,
+				CourseListView.swift,
+				CustomAttributeDetailView.swift,
+				CustomAttributeInputView.swift,
+				CustomAttributeListView.swift,
+				CustomWeatherPicker.swift,
+				DataView.swift,
+				default_data.json,
+				EditChartBuilderItemView.swift,
+				EditorContextIdentifier.swift,
+				EditSeriesView.swift,
+				GameRowView.swift,
+				gtrackApp.swift,
+				HomeView.swift,
+				InsightsView.swift,
+				MANUAL_TESTING_CHECKLIST.md,
+				NavigationManager.swift,
+				NewClubView.swift,
+				NewCourseView.swift,
+				NewCustomAttributeView.swift,
+				NewGameView.swift,
+				NewReportView.swift,
+				OnboardingView.swift,
+				PerformanceCalculations.swift,
+				Persistence.swift,
+				PreshotFormView.swift,
+				ProgressReportPDFView.swift,
+				ProgressReportView.swift,
+				PuttingPerformanceView.swift,
+				ResultFormView.swift,
+				RoundDetailView.swift,
+				SelectAllTextField.swift,
+				SettingsView.swift,
+				ShareSheet.swift,
+				"Shot+Extensions.swift",
+				ShotDefaultsManager.swift,
+				ShotEditorView.swift,
+				ShotRowView.swift,
+				ShotTypeSelectionView.swift,
+				StepperInputView.swift,
+				strokes_gained_data.json,
+				StrokesGainedCalculator.swift,
+				StrokesGainedLoader.swift,
+				StrokesGainedModels.swift,
+				SymmetricalStepperView.swift,
+				WedgePerformanceView.swift,
 			);
 			target = BE86E2FD2E1F2FA000487B4E /* gtrackTests */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		BE578EED2EE7813A00F28B5C /* gtrackTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = gtrackTests;
+			sourceTree = "<group>";
+		};
 		BE86E2F32E1F2F9E00487B4E /* gtrack */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				BE674B642E77987700BF79FA /* Exceptions for "gtrack" folder in "gtrack" target */,
-				BE674B652E77987700BF79FA /* Exceptions for "gtrack" folder in "gtrackTests" target */,
+				BE578EF02EE783A300F28B5C /* Exceptions for "gtrack" folder in "gtrackTests" target */,
 			);
 			path = gtrack;
 			sourceTree = "<group>";
@@ -58,14 +117,15 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		BE86E2EE2E1F2F9E00487B4E /* Frameworks */ = {
+		BE578EF92EE7845F00F28B5C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BE578EFC2EE7846B00F28B5C /* XCTest.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		BE86E2FB2E1F2FA000487B4E /* Frameworks */ = {
+		BE86E2EE2E1F2F9E00487B4E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -75,11 +135,21 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		BE578EFA2EE7846B00F28B5C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BE578EFB2EE7846B00F28B5C /* XCTest.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		BE86E2E82E1F2F9E00487B4E = {
 			isa = PBXGroup;
 			children = (
 				BE86E31F2E1F31FC00487B4E /* gtrack.xcdatamodeld */,
 				BE86E2F32E1F2F9E00487B4E /* gtrack */,
+				BE578EED2EE7813A00F28B5C /* gtrackTests */,
+				BE578EFA2EE7846B00F28B5C /* Frameworks */,
 				BE86E2F22E1F2F9E00487B4E /* Products */,
 			);
 			sourceTree = "<group>";
@@ -122,14 +192,18 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = BE86E3152E1F2FA000487B4E /* Build configuration list for PBXNativeTarget "gtrackTests" */;
 			buildPhases = (
-				BE86E2FA2E1F2FA000487B4E /* Sources */,
-				BE86E2FB2E1F2FA000487B4E /* Frameworks */,
-				BE86E2FC2E1F2FA000487B4E /* Resources */,
+				BE578EEF2EE783A300F28B5C /* Sources */,
+				BE578EF92EE7845F00F28B5C /* Frameworks */,
+				BE578EFE2EE788C000F28B5C /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				BE86E3002E1F2FA000487B4E /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BE578EED2EE7813A00F28B5C /* gtrackTests */,
+				BE86E2F32E1F2F9E00487B4E /* gtrack */,
 			);
 			name = gtrackTests;
 			packageProductDependencies = (
@@ -146,7 +220,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1640;
-				LastUpgradeCheck = 1640;
+				LastUpgradeCheck = 2610;
 				TargetAttributes = {
 					BE86E2F02E1F2F9E00487B4E = {
 						CreatedOnToolsVersion = 16.4;
@@ -178,14 +252,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		BE86E2EF2E1F2F9E00487B4E /* Resources */ = {
+		BE578EFE2EE788C000F28B5C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		BE86E2FC2E1F2FA000487B4E /* Resources */ = {
+		BE86E2EF2E1F2F9E00487B4E /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -195,18 +269,18 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		BE578EEF2EE783A300F28B5C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BE86E2ED2E1F2F9E00487B4E /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				BE86E3212E1F31FC00487B4E /* gtrack.xcdatamodeld in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		BE86E2FA2E1F2FA000487B4E /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -280,6 +354,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -337,6 +412,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
@@ -351,8 +427,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 42L7Z43YGA;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Quantified Golf";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = SystemBackground;
@@ -365,8 +443,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.quantifiedgolf.app2;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quantifiedgolf.gtrack;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -385,6 +463,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Quantified Golf";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = SystemBackground;
@@ -397,8 +476,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.quantifiedgolf.app2;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quantifiedgolf.gtrack;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;

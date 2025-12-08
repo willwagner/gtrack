@@ -125,7 +125,7 @@ struct ResultFormView: View {
                     }
                 } else {
                     // For a Drive (Full Shot + Driver), we want the user to input the total distance.
-                    if shot.type == ShotType.fullShot || shot.type == ShotType.approach {
+                    if shot.type == ShotType.fullShot {
                         StepperInputView(title: "Actual Distance", value: $shot.result_distance, unit: "yds")
                     } else {
                         // For other shots (e.g., pitch, punch), we want the user to input how far they missed by.
@@ -292,7 +292,7 @@ struct ResultFormView: View {
             shot.result_distance = Int16(round(sqrt(pow(Double(shot.result_updown), 2) + pow(Double(shot.result_side), 2))))
         } 
         // For other shots, result_distance is the total distance the ball traveled.
-        else if shot.type != ShotType.approach && shot.type != ShotType.fullShot {
+        else if shot.type != ShotType.fullShot {
             shot.result_distance = shot.target_distance + shot.result_updown
         }
     }

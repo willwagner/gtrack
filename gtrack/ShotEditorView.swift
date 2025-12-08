@@ -114,25 +114,12 @@ struct ShotEditorView: View {
         NavigationView {
             VStack {
                 if let shot = shot {
-                    Picker("Step", selection: $currentStep) {
-                        ForEach(ShotEditorStep.allCases) { step in
-                            Text(step.rawValue).tag(step)
-                        }
-                    }
-                    .pickerStyle(SegmentedPickerStyle())
-                    .padding(.horizontal)
-                    .onChange(of: currentStep) {
-                        completedSteps.insert(currentStep)
-                    }
-
-                    TabView(selection: $currentStep) {
+                    // Conditionally display the correct form based on the current step.
+                    if currentStep == .preshot {
                         PreshotFormView(shot: shot, temporaryContext: temporaryContext)
-                            .tag(ShotEditorStep.preshot)
-
+                    } else {
                         ResultFormView(shot: shot, temporaryContext: temporaryContext)
-                            .tag(ShotEditorStep.result)
                     }
-                    .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
                 } else {
                     ProgressView()
                         .onAppear {
@@ -146,16 +133,34 @@ struct ShotEditorView: View {
                         }
                 }
             }
+            .onAppear {
+                completedSteps.insert(.preshot)
+            }
+            .onChange(of: currentStep) {
+                completedSteps.insert(currentStep)
+            }
             .background(Color.appCreamyWhite)
             .navigationTitle(editorContext.navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel", action: cancelAndDismiss)
+                    if currentStep == .preshot {
+                        Button("Cancel", action: cancelAndDismiss)
+                    } else {
+                        Button("Back") {
+                            currentStep = .preshot
+                        }
+                    }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Save", action: saveAndDismiss)
-                        .disabled(!canSave)
+                    if currentStep == .preshot {
+                        Button("Next") {
+                            currentStep = .result
+                        }
+                    } else {
+                        Button("Save", action: saveAndDismiss)
+                            .disabled(!canSave)
+                    }
                 }
             }
             .alert("Gimme Putt?", isPresented: $showGimmeAlert) {

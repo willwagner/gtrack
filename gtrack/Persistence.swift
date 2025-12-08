@@ -115,7 +115,7 @@ class PersistenceController: ObservableObject {
     
     /// Loads default golf club data into Core Data if no clubs are currently present.
     /// - Parameter context: The managed object context to perform the fetch and save operations on.
-    private func loadDefaultClubs(context: NSManagedObjectContext) {
+    func loadDefaultClubs(context: NSManagedObjectContext) {
         let fetchRequest: NSFetchRequest<Club> = Club.fetchRequest() // Changed to GolfClub
         do {
             let count = try context.count(for: fetchRequest)

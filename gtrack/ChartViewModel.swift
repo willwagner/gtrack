@@ -221,14 +221,18 @@ class ChartViewModel: ObservableObject {
     
     private func updatePlottablePoints() {
         plotPointsBySeries.removeAll()
-        for (index, seriesItem) in series.enumerated() {
+
+        for seriesItem in series {
             let seriesId = seriesItem.id.uuidString
             guard seriesVisibility[seriesId] ?? true else { continue }
-            
+
             // Plottable points should only be well-struck shots
             let wellStruckShots = filterShots(for: seriesItem, includeMishits: false)
-            let color = Color.chartColors[index % Color.chartColors.count]
-            
+
+            // Find the corresponding legend item to get the correct color
+            guard let legendItem = legendItems.first(where: { $0.id == seriesId }) else { continue }
+            let color = legendItem.color
+
             plotPointsBySeries[seriesId] = wellStruckShots.map { shot in
                 let lateral = Double(shot.result_side)
                 let distance: Double
@@ -268,6 +272,18 @@ class ChartViewModel: ObservableObject {
         }
     }
     
+    private func getClub(by name: String) -> Club? {
+        if let context = self.context {
+            let request: NSFetchRequest<Club> = Club.fetchRequest()
+            request.predicate = NSPredicate(format: "name == %@", name)
+            request.fetchLimit = 1
+            if let clubs = try? context.fetch(request) {
+                return clubs.first
+            }
+        }
+        return nil
+    }
+
     private func calculateStatistics(for shots: [Shot], totalShots: Int) -> SeriesStatistics {
         let stats = Shot.calculateStats(for: shots, chartType: chartType)
         let wellStruckPercentage = totalShots > 0 ? (Double(shots.count) / Double(totalShots)) * 100 : 0
@@ -336,6 +352,21 @@ class ChartViewModel: ObservableObject {
     // MARK - Helper Methods
     
     private func match(shot: Shot, with filter: ChartBuilderItem) -> Bool {
+        switch filter.field {
+        case .builtIn(.distance):
+            let shotValue = shot.result_distance
+            if case let .range(min, max) = filter.value {
+                return Double(shotValue) >= min && Double(shotValue) <= max
+            }
+        case .builtIn(.lateral):
+            let shotValue = shot.result_side
+            if case let .range(min, max) = filter.value {
+                return Double(shotValue) >= min && Double(shotValue) <= max
+            }
+        default:
+            break
+        }
+        
         switch filter.value {
         case .string(let value):
             guard !value.isEmpty else { return true }

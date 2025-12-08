@@ -102,7 +102,22 @@ struct ClubReportCard: View {
     }
     
     private func chartView(stats: Stats) -> some View {
-        let halfMaxSpan = (max(stats.dispersionWidth, stats.dispersionHeight) / 2) * 1.1
+        // Determine the required radius to fit both shots and the dispersion oval in a square plot.
+        let shots = shotsToAnalyze
+        
+        // Horizontal radius calculation
+        let maxAbsSideMiss = shots.map { Double(abs($0.result_side)) }.max() ?? 0
+        let requiredXRadius = abs(stats.avgSideMiss) + stats.dispersionWidth / 2
+        let horizontalRadius = max(maxAbsSideMiss, requiredXRadius)
+
+        // Vertical radius calculation
+        let verticalDistances = shots.map { Double($0.adjustedDistance) }
+        let maxVDistFromAvg = verticalDistances.map { abs($0 - stats.avgDistance) }.max() ?? 0
+        let requiredYRadius = stats.dispersionHeight / 2
+        let verticalRadius = max(maxVDistFromAvg, requiredYRadius)
+        
+        // Use the larger of the two radii to ensure a square plot that fits everything, plus a 10% buffer.
+        let finalRadius = max(horizontalRadius, verticalRadius) * 1.1
 
         return Chart {
             dispersionOval(stats: stats)
@@ -115,8 +130,8 @@ struct ClubReportCard: View {
         .frame(height: 300)
         .chartXAxis { chartXAxisMarks }
         .chartYAxis { chartYAxisMarks }
-        .chartXScale(domain: (stats.avgSideMiss - halfMaxSpan)...(stats.avgSideMiss + halfMaxSpan))
-        .chartYScale(domain: (stats.avgDistance - halfMaxSpan)...(stats.avgDistance + halfMaxSpan))
+        .chartXScale(domain: -finalRadius...finalRadius)
+        .chartYScale(domain: (stats.avgDistance - finalRadius)...(stats.avgDistance + finalRadius))
     }
 
     private func dispersionOval(stats: Stats) -> some ChartContent {
@@ -151,7 +166,7 @@ struct ClubReportCard: View {
             if let xValue = value.as(Double.self) {
                 AxisGridLine()
                 AxisTick()
-                AxisValueLabel { Text("\(xValue, specifier: "%.0f") yds") }
+                AxisValueLabel { Text("\(abs(xValue), specifier: "%.0f") yds") }
             }
         }
     }
